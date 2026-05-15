@@ -1,0 +1,53 @@
+{
+  "name": "@gammainfra/mcp-server",
+  "version": "0.1.0",
+  "description": "MCP server for GammaInfra — intelligent LLM routing across every major provider via one OpenAI-shape API.",
+  "type": "module",
+  "bin": {
+    "gammainfra-mcp-server": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "llm",
+    "openai",
+    "anthropic",
+    "gammainfra",
+    "routing",
+    "ai-agents"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yuz0101/gammainfra-mcp-server.git"
+  },
+  "homepage": "https://gammainfra.com/integrations/mcp",
+  "bugs": "https://github.com/yuz0101/gammainfra-mcp-server/issues",
+  "license": "MIT",
+  "author": "GammaInfra"
+}

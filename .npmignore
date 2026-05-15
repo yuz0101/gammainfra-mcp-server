@@ -1,0 +1,10 @@
+node_modules/
+src/
+tests/
+examples/
+.github/
+.gitignore
+tsconfig.json
+vitest.config.ts
+*.log
+.env*
