@@ -73,6 +73,42 @@ describe("chat_completions tool", () => {
       request_id: "req_xyz",
     });
   });
+
+  it("includes conditional routing_meta fields when their headers are set", async () => {
+    const openaiResponse = { id: "x", choices: [], usage: {} };
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify(openaiResponse), {
+        status: 200,
+        headers: {
+          "content-type": "application/json",
+          "X-GammaInfra-Provider": "openai",
+          "X-GammaInfra-Fallback-Reason": "timeout",
+          "X-GammaInfra-Cost-Quality-Applied": "0.3",
+          "X-GammaInfra-Flags": "multimodal",
+          "X-GammaInfra-Region-Used": "us-east-1",
+        },
+      })
+    );
+
+    const client = new GammaInfraClient({
+      apiKey: "sk-gammainfra-test",
+      fetchImpl: fetchMock,
+    });
+
+    const result = await chatCompletionsHandler(
+      {
+        model: "gammainfra/auto",
+        messages: [{ role: "user", content: "test" }],
+      },
+      client
+    );
+
+    const payload = JSON.parse(result.content[0].text);
+    expect(payload.routing_meta.fallback_reason).toBe("timeout");
+    expect(payload.routing_meta.cost_quality_applied).toBe(0.3);
+    expect(payload.routing_meta.flags).toBe("multimodal");
+    expect(payload.routing_meta.region_used).toBe("us-east-1");
+  });
 });
 
 import { chatCompletionsInputSchema } from "../../src/tools/chat_completions.js";
@@ -180,6 +216,24 @@ describe("chat_completions — schema validation", () => {
       model: "gammainfra/auto",
       messages: [{ role: "user", content: "test" }],
       max_latency_ms: 30,
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects unknown top-level fields (strict mode invariant)", () => {
+    const result = chatCompletionsInputSchema.safeParse({
+      model: "gammainfra/auto",
+      messages: [{ role: "user", content: "test" }],
+      stream: true,
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects empty region string", () => {
+    const result = chatCompletionsInputSchema.safeParse({
+      model: "gammainfra/auto",
+      messages: [{ role: "user", content: "test" }],
+      region: "",
     });
     expect(result.success).toBe(false);
   });

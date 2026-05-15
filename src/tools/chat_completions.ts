@@ -53,6 +53,7 @@ export const chatCompletionsInputSchema = z
       .describe("Coarse routing preference. Sent as X-GammaInfra-Preference header."),
     region: z
       .string()
+      .min(1)
       .optional()
       .describe(
         "Constrain endpoint region: 'us', 'eu', 'apac', or specific AWS region like 'us-east-1'. Sent as X-GammaInfra-Region header."
@@ -121,8 +122,10 @@ function extractRoutingMeta(headers: Record<string, string>) {
     output_cost_usd: parseFloatOrNull(headers["x-gammainfra-output-cost-usd"]),
     router_version: headers["x-gammainfra-router-version"] ?? null,
     logical_model: headers["x-gammainfra-logical-model"] ?? null,
-    fallback_chain: fallbackChainRaw ? fallbackChainRaw.split(",") : null,
-    attempted_count: attemptedCountRaw ? parseInt(attemptedCountRaw, 10) : null,
+    fallback_chain: fallbackChainRaw
+      ? fallbackChainRaw.split(",").map((s) => s.trim())
+      : null,
+    attempted_count: parseIntOrNull(attemptedCountRaw),
     request_id: headers["x-gammainfra-request-id"] ?? null,
   };
   const fallbackReason = headers["x-gammainfra-fallback-reason"];
@@ -141,5 +144,11 @@ function extractRoutingMeta(headers: Record<string, string>) {
 function parseFloatOrNull(value: string | undefined): number | null {
   if (value === undefined) return null;
   const parsed = parseFloat(value);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+function parseIntOrNull(value: string | undefined): number | null {
+  if (value === undefined) return null;
+  const parsed = parseInt(value, 10);
   return Number.isNaN(parsed) ? null : parsed;
 }
