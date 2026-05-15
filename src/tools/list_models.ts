@@ -12,7 +12,7 @@ export interface McpToolResult {
 export const listModelsTool = {
   name: "list_models",
   description:
-    "List every model available on GammaInfra with pricing and capability flags. Includes 22 customer-facing models across 8 providers (OpenAI, Anthropic, Google, Mistral, Groq, DeepSeek, xAI, Amazon Bedrock) plus 3 meta-models (gammainfra/auto, gammainfra/fast, gammainfra/cheap). No parameters.",
+    "List every model available on GammaInfra with pricing and capability flags. Covers OpenAI, Anthropic, Google, Mistral, Groq, DeepSeek, xAI, and Amazon Bedrock today; plus the meta-models gammainfra/auto, gammainfra/fast, and gammainfra/cheap. No parameters.",
   inputSchema: listModelsInputSchema,
 };
 

@@ -120,7 +120,7 @@ Send a chat completion request and receive the model response plus routing metad
 
 **Returns:** `{ response: <OpenAI response>, routing_meta: { provider, endpoint, cost_usd, input_cost_usd, output_cost_usd, router_version, logical_model, fallback_chain, attempted_count, request_id, ... } }`
 
-**Streaming note:** MCP tool responses are non-streaming. The server forces `stream: false` regardless of input. For streaming, use the HTTP API directly.
+**Streaming note:** MCP tool responses are non-streaming. The server always sends `stream: false` to the upstream and does not accept a `stream` parameter on the tool input (it's rejected by schema validation). For streaming, use the GammaInfra HTTP API directly.
 
 ### `list_models`
 
