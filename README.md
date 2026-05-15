@@ -4,7 +4,7 @@ Model Context Protocol (MCP) server for [GammaInfra](https://gammainfra.com) —
 
 Drop this server into Claude Code, Claude Desktop, Cursor, Cline, Continue, or any MCP-compatible host, and your agent gets direct tool access to:
 
-- **`chat_completions`** — call any of 22 models (or `gammainfra/auto` for smart routing) with cost, latency, and quality controls. Routing metadata (which provider served, exact cost in USD, fallback chain) is returned as a structured `routing_meta` field.
+- **`chat_completions`** — call any supported model (or `gammainfra/auto` for smart routing) with cost, latency, and quality controls. Routing metadata (which provider served, exact cost in USD, fallback chain) is returned as a structured `routing_meta` field.
 - **`list_models`** — full model catalog with pricing and capability flags.
 - **`get_balance`** — managed + BYOK balances.
 - **`get_status`** — overall + per-provider health, 24h request count.
