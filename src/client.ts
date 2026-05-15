@@ -47,11 +47,25 @@ export class GammaInfraClient {
     body?: unknown,
     extraHeaders?: Record<string, string>
   ): Promise<GammaInfraResponse<T>> {
+    if (extraHeaders) {
+      for (const [k, v] of Object.entries(extraHeaders)) {
+        if (/[\r\n]/.test(v)) {
+          throw new Error(`GammaInfraClient: invalid header value for ${k}`);
+        }
+      }
+    }
+
+    if (path.includes("://")) {
+      throw new Error(
+        `GammaInfraClient.request: path must be relative, got ${path}`
+      );
+    }
+
     const url = `${this.baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
     const headers: Record<string, string> = {
+      ...extraHeaders,
       Authorization: `Bearer ${this.apiKey}`,
       "User-Agent": this.userAgent,
-      ...extraHeaders,
     };
     if (body !== undefined) {
       headers["Content-Type"] = "application/json";

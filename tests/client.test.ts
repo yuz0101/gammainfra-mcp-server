@@ -137,4 +137,111 @@ describe("GammaInfraClient — error handling", () => {
       () => new GammaInfraClient({ apiKey: "", fetchImpl: fetch })
     ).toThrow(/apiKey is required/);
   });
+
+  it("returns undefined data on 2xx with empty body", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response("", { status: 200 })
+    );
+    const client = new GammaInfraClient({
+      apiKey: "sk-gammainfra-test",
+      fetchImpl: fetchMock,
+    });
+
+    const res = await client.request("GET", "/x");
+    expect(res.data).toBeUndefined();
+    expect(res.status).toBe(200);
+  });
+
+  it("uses raw text as the error message when body is non-JSON", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response("upstream timeout", { status: 502 })
+    );
+    const client = new GammaInfraClient({
+      apiKey: "sk-gammainfra-test",
+      fetchImpl: fetchMock,
+    });
+
+    await expect(client.request("GET", "/x")).rejects.toMatchObject({
+      status: 502,
+      message: "upstream timeout",
+    });
+  });
+
+  it("propagates network errors without wrapping in GammaInfraApiError", async () => {
+    const netErr = new TypeError("fetch failed");
+    const fetchMock = vi.fn().mockRejectedValue(netErr);
+    const client = new GammaInfraClient({
+      apiKey: "sk-gammainfra-test",
+      fetchImpl: fetchMock,
+    });
+
+    await expect(client.request("GET", "/x")).rejects.toBe(netErr);
+  });
+});
+
+describe("GammaInfraClient — header safety", () => {
+  it("does not allow extraHeaders to override Authorization", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({}), { status: 200 })
+    );
+    const client = new GammaInfraClient({
+      apiKey: "sk-gammainfra-real",
+      fetchImpl: fetchMock,
+    });
+
+    await client.request("GET", "/x", undefined, {
+      Authorization: "Bearer attacker",
+    });
+
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe(
+      "Bearer sk-gammainfra-real"
+    );
+  });
+
+  it("does not allow extraHeaders to override User-Agent", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({}), { status: 200 })
+    );
+    const client = new GammaInfraClient({
+      apiKey: "sk-gammainfra-test",
+      fetchImpl: fetchMock,
+      userAgent: "official-ua",
+    });
+
+    await client.request("GET", "/x", undefined, { "User-Agent": "attacker" });
+
+    expect(fetchMock.mock.calls[0][1].headers["User-Agent"]).toBe("official-ua");
+  });
+
+  it("rejects extraHeaders values containing CR or LF", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({}), { status: 200 })
+    );
+    const client = new GammaInfraClient({
+      apiKey: "sk-gammainfra-test",
+      fetchImpl: fetchMock,
+    });
+
+    await expect(
+      client.request("GET", "/x", undefined, {
+        "X-Bad": "value\r\nX-Admin: yes",
+      })
+    ).rejects.toThrow(/invalid header value/);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects an absolute URL passed as path", async () => {
+    const fetchMock = vi.fn();
+    const client = new GammaInfraClient({
+      apiKey: "sk-gammainfra-test",
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+
+    await expect(
+      client.request("GET", "https://other.example/foo")
+    ).rejects.toThrow(/path must be relative/);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
