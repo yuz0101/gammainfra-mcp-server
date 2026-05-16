@@ -1,13 +1,9 @@
 import { z } from "zod";
-import { GammaInfraClient, GammaInfraApiError } from "../client.js";
+import { GammaInfraClient } from "../client.js";
+import { formatError, type McpToolResult } from "./result.js";
 
 export const listModelsInputSchema = z.object({}).strict();
 export type ListModelsInput = z.infer<typeof listModelsInputSchema>;
-
-export interface McpToolResult {
-  content: Array<{ type: "text"; text: string }>;
-  isError?: boolean;
-}
 
 export const listModelsTool = {
   name: "list_models",
@@ -28,29 +24,4 @@ export async function listModelsHandler(
   } catch (err) {
     return formatError(err);
   }
-}
-
-export function formatError(err: unknown): McpToolResult {
-  if (err instanceof GammaInfraApiError) {
-    return {
-      isError: true,
-      content: [
-        {
-          type: "text",
-          text: `GammaInfra API error (HTTP ${err.status}${
-            err.code ? `, code=${err.code}` : ""
-          }): ${err.message}${err.requestId ? ` (request_id=${err.requestId})` : ""}`,
-        },
-      ],
-    };
-  }
-  return {
-    isError: true,
-    content: [
-      {
-        type: "text",
-        text: `Unexpected error: ${err instanceof Error ? err.message : String(err)}`,
-      },
-    ],
-  };
 }

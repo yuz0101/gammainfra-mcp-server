@@ -166,6 +166,33 @@ describe("chat_completions — header forwarding", () => {
     expect(body.stream).toBe(false);
   });
 
+  it("enforces max_latency_ms as a hard client-side timeout", async () => {
+    const fetchMock = vi.fn(
+      (_url: string, opts: RequestInit) =>
+        new Promise<Response>((_, reject) => {
+          opts.signal?.addEventListener("abort", () =>
+            reject((opts.signal as AbortSignal).reason)
+          );
+        })
+    );
+    const client = new GammaInfraClient({
+      apiKey: "sk-gammainfra-test",
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+
+    const result = await chatCompletionsHandler(
+      {
+        model: "gammainfra/auto",
+        messages: [{ role: "user", content: "hang" }],
+        max_latency_ms: 60,
+      },
+      client
+    );
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toMatch(/timed out/);
+  }, 1000);
+
   it("returns an MCP error on 402 insufficient credits", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(

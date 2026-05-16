@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GammaInfraClient } from "../client.js";
-import { formatError, type McpToolResult } from "./list_models.js";
+import { formatError, type McpToolResult } from "./result.js";
 
 export const chatCompletionsInputSchema = z
   .object({
@@ -97,7 +97,8 @@ export async function chatCompletionsHandler(
       "POST",
       "/chat/completions",
       body,
-      extraHeaders
+      extraHeaders,
+      max_latency_ms
     );
 
     const routingMeta = extractRoutingMeta(res.headers);
