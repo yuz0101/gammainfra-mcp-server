@@ -245,3 +245,71 @@ describe("GammaInfraClient — header safety", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe("GammaInfraClient — timeout", () => {
+  it("passes an abort signal to fetch", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({}), { status: 200 })
+    );
+    const client = new GammaInfraClient({
+      apiKey: "sk-gammainfra-test",
+      fetchImpl: fetchMock,
+    });
+
+    await client.request("GET", "/x");
+
+    expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("aborts a request that exceeds the configured timeout", async () => {
+    const fetchMock = vi.fn(
+      (_url: string, opts: RequestInit) =>
+        new Promise<Response>((_, reject) => {
+          opts.signal?.addEventListener("abort", () =>
+            reject((opts.signal as AbortSignal).reason)
+          );
+        })
+    );
+    const client = new GammaInfraClient({
+      apiKey: "sk-gammainfra-test",
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      timeoutMs: 20,
+    });
+
+    await expect(client.request("GET", "/slow")).rejects.toThrow(/timed out/);
+  }, 1000);
+
+  it("does not abort a request that completes within the timeout", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ ok: true }), { status: 200 })
+    );
+    const client = new GammaInfraClient({
+      apiKey: "sk-gammainfra-test",
+      fetchImpl: fetchMock,
+      timeoutMs: 10_000,
+    });
+
+    const res = await client.request("GET", "/fast");
+    expect(res.status).toBe(200);
+  });
+
+  it("honors a per-request timeout override", async () => {
+    const fetchMock = vi.fn(
+      (_url: string, opts: RequestInit) =>
+        new Promise<Response>((_, reject) => {
+          opts.signal?.addEventListener("abort", () =>
+            reject((opts.signal as AbortSignal).reason)
+          );
+        })
+    );
+    const client = new GammaInfraClient({
+      apiKey: "sk-gammainfra-test",
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      timeoutMs: 600_000,
+    });
+
+    await expect(
+      client.request("GET", "/slow", undefined, undefined, 20)
+    ).rejects.toThrow(/timed out/);
+  }, 1000);
+});

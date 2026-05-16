@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GammaInfraClient } from "../client.js";
-import { formatError, type McpToolResult } from "./list_models.js";
+import { formatError, type McpToolResult } from "./result.js";
 
 export const getStatusInputSchema = z.object({}).strict();
 export type GetStatusInput = z.infer<typeof getStatusInputSchema>;

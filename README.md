@@ -113,12 +113,14 @@ Send a chat completion request and receive the model response plus routing metad
 | `max_tokens` | int | no | |
 | `max_completion_tokens` | int | no | GPT-5 family requires this instead of `max_tokens`. |
 | `cost_quality` | float | no | 0.0..1.0 continuous dial. Sent as `X-GammaInfra-Cost-Quality`. |
-| `max_latency_ms` | int | no | 60..600000. Caps total wall-clock incl. fallback retries. |
+| `max_latency_ms` | int | no | 60..600000. Caps total wall-clock incl. fallback retries. Also enforced client-side as a hard request abort. |
 | `preference` | string | no | `quality`, `cost`, or `latency`. |
 | `region` | string | no | `us`, `eu`, `apac`, or specific AWS region. |
 | `tools`, `tool_choice`, `response_format`, `top_p`, `frequency_penalty`, `presence_penalty` | various | no | Standard OpenAI fields, forwarded as-is. |
 
 **Returns:** `{ response: <OpenAI response>, routing_meta: { provider, endpoint, cost_usd, input_cost_usd, output_cost_usd, router_version, logical_model, fallback_chain, attempted_count, request_id, ... } }`
+
+**Timeout note:** Every request has a 10-minute client-side hard timeout (via `AbortController`) so a hung upstream can't wedge the MCP process. For `chat_completions`, a supplied `max_latency_ms` replaces that default as the hard abort bound.
 
 **Streaming note:** MCP tool responses are non-streaming. The server always sends `stream: false` to the upstream and does not accept a `stream` parameter on the tool input (it's rejected by schema validation). For streaming, use the GammaInfra HTTP API directly.
 
@@ -128,7 +130,11 @@ No parameters. Returns the full model catalog including direct-pin slugs, per-to
 
 ### `get_balance`
 
-No parameters. Returns `{ managed_balance_usd, byok_balance_usd, currency }`. If BYOK isn't enrolled, `byok_balance_usd` is `null` and a `byok_error` field describes the cause.
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `include_byok` | boolean | no | Default `false`. Also fetch the BYOK balance. Off by default to avoid an extra request — and a guaranteed 404 — for customers without BYOK enrollment. |
+
+Returns `{ managed_balance_usd, byok_balance_usd, currency }`. With `include_byok` omitted/false, `byok_balance_usd` is `null` and no BYOK request is made (no `byok_error`). With `include_byok: true`, if BYOK isn't enrolled, `byok_balance_usd` is `null` and a `byok_error` field describes the cause.
 
 ### `get_status`
 
