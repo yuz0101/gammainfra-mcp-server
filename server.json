@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.gammainfra/mcp-server",
+  "description": "MCP server for GammaInfra — intelligent LLM routing across every major provider via one OpenAI-shape API.",
+  "repository": {
+    "url": "https://github.com/yuz0101/gammainfra-mcp-server",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@gammainfra/mcp-server",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "description": "GammaInfra API key (format sk-gammainfra-...). Get a free key with $3 trial credit at https://gammainfra.com/signup",
+          "isRequired": true,
+          "format": "string",
+          "isSecret": true,
+          "name": "GAMMAINFRA_API_KEY"
+        },
+        {
+          "description": "Optional base URL override. Defaults to https://api.gammainfra.com/v1",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false,
+          "name": "GAMMAINFRA_BASE_URL"
+        }
+      ]
+    }
+  ]
+}

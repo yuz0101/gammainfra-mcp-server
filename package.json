@@ -1,6 +1,7 @@
 {
   "name": "@gammainfra/mcp-server",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "mcpName": "com.gammainfra/mcp-server",
   "description": "MCP server for GammaInfra — intelligent LLM routing across every major provider via one OpenAI-shape API.",
   "type": "module",
   "bin": {
